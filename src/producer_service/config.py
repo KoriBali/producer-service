@@ -26,3 +26,6 @@ def configure_logging() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+    # Log INFO httpx ("HTTP Request: ...") tidak memuat request_id (BE-9);
+    # hasil tiap kiriman sudah dicatat dispatcher beserta request_id.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
