@@ -9,6 +9,8 @@ Meneruskan payload parameter pole (JSON apa adanya) ke consumer-service via HTTP
 
 ## Perilaku utama
 - Retry 3x (1s, 2s, 4s) hanya untuk error koneksi, timeout, 5xx.
+  RETRY_MAX_ATTEMPTS = total kirim: nilai 3 berarti 1 kirim awal + 2 ulang (jeda 1s, 2s);
+  jeda 4s dipakai bila nilainya 4.
 - 200 "duplicate" dari consumer = berhasil.
 - Gagal total -> outbox/failed/{request_id}.json + .meta.json; `resend` mengirim ulang dengan request_id sama.
 
