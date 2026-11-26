@@ -1,0 +1,57 @@
+{
+  "design_standard": 3,
+  "wind_speed_m_s": 60.0,
+  "air_density_kg_m3": 1.23,
+  "include_oblique_wind": false,
+  "overdesign_factor": 1.0,
+  "base_elevation_m": 0.0,
+  "poles": [
+    {
+      "name": "Pole-3",
+      "pole_type": "Straight",
+      "material": "STK400",
+      "top_elevation_m": 1.5,
+      "diameter_lower_mm": 165.0,
+      "diameter_upper_mm": 165.0,
+      "thickness_lower_mm": 4.0,
+      "thickness_upper_mm": 4.0
+    },
+    {
+      "name": "Pole-2",
+      "pole_type": "Taper",
+      "material": "STK400",
+      "top_elevation_m": 3.405,
+      "diameter_lower_mm": 165.0,
+      "diameter_upper_mm": 75.0,
+      "thickness_lower_mm": 4.0,
+      "thickness_upper_mm": 4.0
+    },
+    {
+      "name": "Pole-1",
+      "pole_type": "Straight",
+      "material": "STK400",
+      "top_elevation_m": 4.5,
+      "diameter_lower_mm": 75.0,
+      "diameter_upper_mm": 75.0,
+      "thickness_lower_mm": 4.0,
+      "thickness_upper_mm": 4.0
+    }
+  ],
+  "direct_objects": [
+    {
+      "name": "灯具",
+      "object_type": "Omni",
+      "front_area_m2": 0.1,
+      "side_area_m2": 0.1,
+      "fixed_angle_deg": 0.0,
+      "mass_per_unit_kg": 14.0,
+      "elevation_m": 4.5,
+      "base_wind_coefficient": 1.0,
+      "quantity": 1
+    }
+  ],
+  "evaluated_positions_m": [
+    3.405,
+    0.0
+  ]
+}

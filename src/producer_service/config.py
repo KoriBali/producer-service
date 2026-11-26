@@ -1,0 +1,19 @@
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    consumer_base_url: str
+    consumer_token: SecretStr
+    outbox_dir: Path = Path("./outbox")
+    http_connect_timeout_s: float = 5.0
+    http_read_timeout_s: float = 10.0
+    retry_max_attempts: int = 3

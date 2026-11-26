@@ -1,0 +1,22 @@
+# producer-service
+
+Meneruskan payload parameter pole (JSON apa adanya) ke consumer-service via HTTP.
+
+## Batasan
+- Tanpa database. Kiriman gagal disimpan di OUTBOX_DIR/failed sebagai file.
+- Tanpa kontrak payload. Body tidak divalidasi atau diubah.
+- Metadata lewat header: Authorization (Bearer), X-Request-ID (wajib), X-Pole-ID (opsional).
+
+## Perilaku utama
+- Retry 3x (1s, 2s, 4s) hanya untuk error koneksi, timeout, 5xx.
+- 200 "duplicate" dari consumer = berhasil.
+- Gagal total -> outbox/failed/{request_id}.json + .meta.json; `resend` mengirim ulang dengan request_id sama.
+
+## Perintah
+- uv run uvicorn producer_service.main:app --port 8000
+- uv run producer send samples/pole_sample.json --pole-id P-001
+- uv run producer resend --all
+- uv run producer status <request_id>
+
+## Referensi
+PRD — Integrasi Parameter Pole: Producer-Service & Consumer-Service
