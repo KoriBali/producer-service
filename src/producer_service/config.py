@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -17,3 +18,11 @@ class Settings(BaseSettings):
     http_connect_timeout_s: float = 5.0
     http_read_timeout_s: float = 10.0
     retry_max_attempts: int = 3
+
+
+def configure_logging() -> None:
+    """Log ke stderr; setiap pesan modul ini sudah diawali request_id=..."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
