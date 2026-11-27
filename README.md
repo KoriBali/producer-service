@@ -19,6 +19,10 @@ Meneruskan payload parameter pole (JSON apa adanya) ke consumer-service via HTTP
 - uv run producer send samples/pole_sample.json --pole-id P-001
 - uv run producer resend --all
 - uv run producer status <request_id>
+- uv run producer jobs                     # ringkasan + daftar failed & queued > 2 jam
+- uv run producer jobs --status failed     # daftar satu status
+- uv run producer jobs --stale-hours 4     # ubah batas "tertahan"
+  Exit: 0 aman, 1 consumer tidak terjangkau, 3 ada yang perlu dicek.
 
 ## Referensi
 PRD — Integrasi Parameter Pole: Producer-Service & Consumer-Service
