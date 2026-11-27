@@ -1,5 +1,4 @@
-"""CLI producer: send, resend, status. Hasil dicetak satu baris per job di stdout;
-log ke stderr."""
+"""CLI producer: send, resend, status, jobs. Hasil dicetak ke stdout; log ke stderr."""
 
 from pathlib import Path
 from typing import Annotated
@@ -7,11 +6,14 @@ from typing import Annotated
 import httpx
 import typer
 
-from producer_service import outbox
+from producer_service import job_report, outbox
 from producer_service.config import Settings, configure_logging
 from producer_service.dispatcher import DispatchResult, dispatch, normalize_ids
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+# Exit code 2 sudah dipakai Click untuk salah pemakaian (opsi tidak valid).
+EXIT_ATTENTION = 3
 
 
 @app.callback()
@@ -98,3 +100,62 @@ def status(request_id: Annotated[str, typer.Argument()]) -> None:
         raise typer.Exit(1)
     data = response.json()
     typer.echo(f"{data.get('request_id', request_id)} {data.get('status')}")
+
+
+@app.command()
+def jobs(
+    status: Annotated[
+        str | None,
+        typer.Option("--status", help="queued, done, atau failed: daftar satu status."),
+    ] = None,
+    stale_hours: Annotated[
+        float,
+        typer.Option(
+            "--stale-hours", min=0, help="Batas jam job queued dianggap tertahan."
+        ),
+    ] = 2.0,
+) -> None:
+    """Ringkasan job di consumer dan isi outbox/failed.
+
+    Exit 0 bila aman, 1 bila consumer tidak terjangkau, 3 bila ada yang perlu dicek:
+    kiriman belum terkirim, job failed, atau job queued melewati --stale-hours.
+    """
+    settings = Settings()
+    if status is not None:
+        if status not in job_report.STATUSES:
+            raise typer.BadParameter(f"pilih {', '.join(job_report.STATUSES)}")
+        try:
+            result = job_report.fetch_jobs(settings, status)
+        except job_report.ConsumerError as exc:
+            typer.echo(f"consumer tidak terjangkau: {exc}", err=True)
+            raise typer.Exit(1) from None
+        for job in result.jobs:
+            typer.echo(job_report.format_job(job))
+        if result.truncated:
+            typer.echo(f"... {result.truncated} job lain tidak ditampilkan", err=True)
+        return
+
+    undelivered = len(outbox.list_failed(settings))
+    typer.echo(f"{'outbox/failed (belum terkirim)':<32}{undelivered}")
+    try:
+        failed = job_report.fetch_jobs(settings, "failed")
+        queued = job_report.fetch_jobs(settings, "queued")
+        done = job_report.fetch_jobs(settings, "done", limit=0)
+    except job_report.ConsumerError as exc:
+        typer.echo(f"consumer tidak terjangkau: {exc}", err=True)
+        raise typer.Exit(1) from None
+
+    stale = [job for job in queued.jobs if job_report.is_stale(job, stale_hours)]
+    typer.echo(f"{'queued':<32}{queued.count}   ({len(stale)} > {stale_hours:g} jam)")
+    typer.echo(f"{'done':<32}{done.count}")
+    typer.echo(f"{'failed':<32}{failed.count}")
+    if failed.jobs:
+        typer.echo("\nFAILED")
+        for job in failed.jobs:
+            typer.echo(job_report.format_job(job))
+    if stale:
+        typer.echo(f"\nQUEUED > {stale_hours:g} jam")
+        for job in stale:
+            typer.echo(job_report.format_job(job))
+    if undelivered or failed.count or stale:
+        raise typer.Exit(EXIT_ATTENTION)
